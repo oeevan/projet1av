@@ -70,7 +70,7 @@ class GameController extends Controller
     {
         $this->games->update($game, $request->validated());
 
-        return redirect()->route('games.show', $game)->with('success', 'Jeu modifié !');
+        return redirect()->route('games.show', $game)->with('success', 'Jeu mis à jour !');
     }
 
     public function destroy(Game $game)

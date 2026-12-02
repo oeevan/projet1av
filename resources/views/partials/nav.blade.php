@@ -18,9 +18,6 @@
         Wishlist
         <span class="badge badge-secondary badge-sm">3</span>
       </a>
-      <a @class(['wishflix-shell__link', 'wishflix-shell__link--active' => request()->routeIs('games.create')]) href="{{ route('games.create') }}">
-        Nouveau jeu
-      </a>
       <a @class(['wishflix-shell__link', 'wishflix-shell__link--active' => request()->routeIs('categories.*')]) href="{{ route('categories.index') }}">
         Catégories
       </a>
@@ -30,6 +27,7 @@
     </nav>
 
     <div class="navbar-end wishflix-shell__user">
+      <a href="{{ route('games.create') }}" class="btn btn-sm btn-primary btn-outline">Nouveau jeu</a>
       <span class="wishflix-shell__user-label">Invité</span>
       <a class="btn btn-primary btn-sm" href="{{ route('login') }}">Se connecter</a>
     </div>

@@ -38,8 +38,8 @@
                 <p class="game-card__meta">2022 - PC, PS5, Xbox</p>
 
                 <div class="game-card__rating" aria-label="Note moyenne">
-                  <span class="game-card__rating-value">4.9</span>
-                  <span class="game-card__rating-max">/5</span>
+                  <span class="game-card__rating-value">9.8</span>
+                  <span class="game-card__rating-max">/10</span>
                 </div>
 
                 <p class="game-card__synopsis">
@@ -81,8 +81,8 @@
                 <p class="game-card__meta">2018 - PC, PS5, Xbox</p>
 
                 <div class="game-card__rating" aria-label="Note moyenne">
-                  <span class="game-card__rating-value">4.7</span>
-                  <span class="game-card__rating-max">/5</span>
+                  <span class="game-card__rating-value">9.4</span>
+                  <span class="game-card__rating-max">/10</span>
                 </div>
 
                 <p class="game-card__synopsis">
@@ -122,8 +122,8 @@
                 <p class="game-card__meta">2018 - PC, PS5</p>
 
                 <div class="game-card__rating" aria-label="Note moyenne">
-                  <span class="game-card__rating-value">4.8</span>
-                  <span class="game-card__rating-max">/5</span>
+                  <span class="game-card__rating-value">9.6</span>
+                  <span class="game-card__rating-max">/10</span>
                 </div>
 
                 <p class="game-card__synopsis">

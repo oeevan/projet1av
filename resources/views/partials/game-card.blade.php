@@ -14,7 +14,7 @@
 
     <div class="game-card__rating" aria-label="Note moyenne">
       <span class="game-card__rating-value">{{ $game->rating }}</span>
-      <span class="game-card__rating-max">/5</span>
+      <span class="game-card__rating-max">/10</span>
     </div>
 
     <p class="game-card__synopsis">{{ $game->synopsis }}</p>

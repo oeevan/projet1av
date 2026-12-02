@@ -26,7 +26,7 @@
 
           <h1 id="hero-title" class="wishflix-hero__title">{{ $featured->title }}</h1>
           <p class="wishflix-hero__description">{{ $featured->synopsis }}</p>
-          <p class="wishflix-hero__details">{{ $featured->release_year }} | {{ $featured->rating }}/5 | {{ $featured->playtime_hours }}h de jeu</p>
+          <p class="wishflix-hero__details">{{ $featured->release_year }} | {{ $featured->rating }}/10 | {{ $featured->playtime_hours }}h de jeu</p>
 
           <div class="wishflix-hero__actions">
             <a class="btn btn-primary btn-lg" href="{{ route('games.show', $featured) }}">Voir la fiche</a>
@@ -38,10 +38,10 @@
   @endif
 
   {{-- S4 A1 : les 6 mieux notés --}}
-  <section class="wish-section" aria-labelledby="top-title">
+  <section class="wish-section" aria-labelledby="top-rated-title">
     <header class="wish-section__header">
       <div>
-        <h2 class="wish-section__title" id="top-title">Mieux notés</h2>
+        <h2 class="wish-section__title" id="top-rated-title">Mieux notés</h2>
         <p class="wish-section__subtitle">Les 6 meilleures notes du catalogue</p>
       </div>
     </header>
@@ -83,7 +83,8 @@
             </select>
           </label>
 
-          <button type="submit" class="btn btn-secondary">Filtrer</button>
+          <button type="submit" class="btn btn-primary">Filtrer</button>
+          <button type="button" class="btn btn-secondary">Disponibles uniquement</button>
           <a class="btn btn-ghost" href="{{ route('home') }}">Réinitialiser</a>
         </form>
       </div>
@@ -118,7 +119,7 @@
       </div>
 
       {{-- S4 A6 : liens de pagination (gardent search/category grâce à withQueryString) --}}
-      <div class="mt-8">
+      <div class="flex justify-center my-8">
         {{ $games->links() }}
       </div>
     </div>
@@ -136,7 +137,7 @@
     <ol class="wish-section__stats">
       @foreach ($bestCategories as $category)
         <li class="badge badge-outline badge-lg">
-          {{ $loop->iteration }}. {{ $category->name }} — {{ number_format($category->games_avg_rating ?? 0, 1) }}/5
+          {{ $loop->iteration }}. {{ $category->name }} — {{ number_format($category->games_avg_rating ?? 0, 1) }}/10
         </li>
       @endforeach
     </ol>

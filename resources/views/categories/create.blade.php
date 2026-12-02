@@ -1,15 +1,28 @@
 @extends('layouts.app')
 
-@section('title', 'WishFlix - Nouvelle catégorie')
-
-@section('styles')
-  @vite('resources/css/login.css')
-@endsection
+@section('title', 'Nouvelle catégorie')
 
 @section('content')
-  @include('partials.name-form', [
-      'heading' => 'Nouvelle catégorie',
-      'action' => route('categories.store'),
-      'back' => route('categories.index'),
-  ])
+<section class="max-w-md mx-auto py-6">
+  <div class="card bg-base-200 shadow-xl">
+    <div class="card-body">
+      <h1 class="card-title text-2xl">Nouvelle catégorie</h1>
+
+      <form method="POST" action="{{ route('categories.store') }}" class="grid gap-3">
+        @csrf
+
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">Nom</legend>
+          <input type="text" name="name" value="{{ old('name') }}" class="input w-full" maxlength="50" />
+          @error('name') <p class="label text-error">{{ $message }}</p> @enderror
+        </fieldset>
+
+        <div class="card-actions justify-end mt-2">
+          <a href="{{ route('categories.index') }}" class="btn btn-ghost">Annuler</a>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
 @endsection

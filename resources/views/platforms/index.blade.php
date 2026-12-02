@@ -1,41 +1,45 @@
 @extends('layouts.app')
 
-@section('title', 'WishFlix - Plateformes')
+@section('title', 'Plateformes')
 
 @section('content')
-  <section class="wish-section" aria-labelledby="admin-title">
-    <header class="wish-section__header">
-      <div>
-        <h1 class="wish-section__title" id="admin-title">Plateformes</h1>
-        <p class="wish-section__subtitle">{{ $platforms->count() }} au total</p>
-      </div>
-      <a class="btn btn-primary" href="{{ route('platforms.create') }}">Nouvelle plateforme</a>
-    </header>
+<section class="max-w-3xl mx-auto py-6">
+  <div class="flex items-center justify-between mb-4">
+    <h1 class="text-2xl font-bold">Plateformes</h1>
+    <a href="{{ route('platforms.create') }}" class="btn btn-primary btn-sm">Nouvelle plateforme</a>
+  </div>
 
-    <div class="overflow-x-auto">
-      <table class="table">
-        <thead>
-          <tr><th>Nom</th><th>Jeux</th><th class="text-right">Actions</th></tr>
-        </thead>
-        <tbody>
-          @forelse ($platforms as $platform)
-            <tr>
-              <td>{{ $platform->name }}</td>
-              <td>{{ $platform->games_count }}</td>
-              <td class="flex justify-end gap-2">
-                <a class="btn btn-sm btn-outline" href="{{ route('platforms.edit', $platform) }}">Modifier</a>
+  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+    <table class="table table-zebra">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @forelse ($platforms as $platform)
+          <tr>
+            <td>
+              {{ $platform->name }}
+              <span class="badge badge-ghost badge-sm">{{ $platform->games_count }} jeu(x)</span>
+            </td>
+            <td>
+              <div class="flex justify-end gap-2">
+                <a href="{{ route('platforms.edit', $platform) }}" class="btn btn-xs btn-outline">Modifier</a>
                 <form method="POST" action="{{ route('platforms.destroy', $platform) }}" onsubmit="return confirm('Supprimer « {{ $platform->name }} » ?')">
                   @csrf
                   @method('DELETE')
-                  <button type="submit" class="btn btn-sm btn-error">Supprimer</button>
+                  <button type="submit" class="btn btn-xs btn-error">Supprimer</button>
                 </form>
-              </td>
-            </tr>
-          @empty
-            <tr><td colspan="3">Aucune plateforme pour le moment.</td></tr>
-          @endforelse
-        </tbody>
-      </table>
-    </div>
-  </section>
+              </div>
+            </td>
+          </tr>
+        @empty
+          <tr><td colspan="2" class="text-center opacity-60">Aucune plateforme</td></tr>
+        @endforelse
+      </tbody>
+    </table>
+  </div>
+</section>
 @endsection

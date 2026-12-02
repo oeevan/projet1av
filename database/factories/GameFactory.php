@@ -27,7 +27,7 @@ class GameFactory extends Factory
             'slug' => Str::slug($title),
             'synopsis' => fake()->paragraph(),
             'release_year' => fake()->numberBetween(2000, 2026),
-            'rating' => fake()->randomFloat(1, 2, 5),
+            'rating' => fake()->randomFloat(1, 4, 10),
             'playtime_hours' => fake()->numberBetween(5, 200),
             'cover_url' => 'https://via.assets.so/game.png?id='.fake()->numberBetween(7, 99).'&q=95&w=300&h=450&fit=cover',
             'featured' => false,

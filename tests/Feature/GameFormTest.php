@@ -79,7 +79,7 @@ class GameFormTest extends TestCase
 
         $this->put("/games/{$game->id}", $this->validData(['title' => 'Nouveau titre']))
             ->assertRedirect(route('games.show', 'ancien'))
-            ->assertSessionHas('success', 'Jeu modifié !');
+            ->assertSessionHas('success', 'Jeu mis à jour !');
 
         $this->assertSame('Nouveau titre', $game->fresh()->title);
         $this->assertCount(2, $game->fresh()->platforms);
