@@ -113,7 +113,7 @@ resources/
 routes/web.php                          → les URL
 tests/Feature/                          → tests du catalogue
 REPONSES.md                             → réponses aux questions des séances
-readme/                                 → énoncés des exercices 01 à 05 + fiche de révision du cours
+readme/                                 → énoncés 01 à 06, fiche de révision (S1 → S6), guide de l'exercice 06
 ```
 
 ---
@@ -139,3 +139,4 @@ Préfixe : `./vendor/bin/sail` (ou `sail` avec l'alias).
 - [x] **Séance 3** : Eloquent (modèles, relations, factories, seeders) + bonus (slug, enum)
 - [x] **Séance 4** : à la une, filtres, recherche, Debugbar, N+1 corrigé (30 → 13 requêtes), `withCount`, pagination + bonus (`withAvg`, `inRandomOrder`)
 - [x] **Séance 5** : CRUD des jeux (CSRF, validation, `Route::resource`, Form Requests), CRUD catégories/plateformes + bonus (à la une unique, `GameService`, upload de jaquette)
+- [ ] **Séance 6** : authentification et sécurité ([énoncé](readme/exercice-06-authentification-securite.md), [guide pas à pas](readme/GUIDE-exercice-06.md))

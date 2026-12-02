@@ -308,7 +308,12 @@ flowchart TD
 
 ## Bonus Séance 3
 
-### Bonus 1 — Le slug dans l'URL
+### Bonus 1 — US3 : nombre de jeux par catégorie
+
+- Première version (S3) : `$category->games()->count()` dans la vue. Cela fait **une requête par catégorie**, ce qui est accepté à ce stade.
+- Remplacé en S4 par `Category::withCount('games')` : le compteur arrive dans `games_count`, en une seule requête. Il est affiché dans le `select` du filtre (« Action (5) »).
+
+### Bonus 2 — Le slug dans l'URL
 
 - Migration `add_slug_to_games_table` (`--table=games`) : `string('slug')->unique()` dans `up()`, `dropColumn('slug')` dans `down()`.
 - Slugs générés avec `Str::slug($title)`, dans `GameSeeder` et dans `GameFactory`. Exemple : « The Witcher 3 » → `the-witcher-3`.
@@ -321,7 +326,7 @@ flowchart TD
   - `/game/1` → 404, car l'id n'est plus accepté.
 - `whereNumber('id')` est retiré, puisque l'URL contient maintenant du texte.
 
-### Bonus 2 — `status` en enum PHP
+### Bonus 3 — `status` en enum PHP
 
 - `app/Enums/GameStatus.php` : `enum GameStatus: string` avec les cas `Released`, `Upcoming` et `EarlyAccess`, plus une méthode `label()` qui renvoie Disponible, À venir ou Accès anticipé.
 - Modèle : `'status' => GameStatus::class` dans `casts()`. En base, la valeur reste une chaîne (`released`).
@@ -447,6 +452,10 @@ Mesure faite avec la **Debugbar** (onglet *Queries*), et vérifiée avec `DB::en
 
 ## Partie B et bonus Séance 5
 
+- **Choix A3, statut** : la règle est `Rule::enum(GameStatus::class)` plutôt que `Rule::in(['released', 'upcoming', 'early_access'])`. Elle accepte exactement les mêmes valeurs, mais la liste vient de l'enum créé au bonus 3 de la S3, et elle reste juste si un statut est ajouté.
+- **Choix A3, catégorie** : `@selected((int) old('category_id', $game?->category_id) === $category->id)`, car `old()` renvoie du texte (`"3"`) et `$category->id` un entier.
+- **Messages flash** : dans `partials/flash.blade.php` (suggestion de l'énoncé), inclus par le layout au-dessus de `@yield('content')`.
+
 - **US1, CRUD des catégories** : `Route::resource('categories', ...)->except(['show'])`, avec `StoreCategoryRequest` (`required|string|max:50|unique:categories,name`) et `UpdateCategoryRequest` (`Rule::unique('categories', 'name')->ignore($this->route('category'))`, pour qu'une catégorie puisse garder son propre nom). Une catégorie qui contient des jeux n'est pas supprimée (`$category->games()->exists()`) : retour à la liste avec un message `error`.
 - **US2, CRUD des plateformes** : mêmes principes ; `games()->detach()` avant `delete()`, sinon la clé étrangère de `game_platform` bloque.
 - **Bonus 1, jeu à la une unique** : dans `GameService::save()`, si le jeu est `featured`, `Game::whereKeyNot($game->id)->where('featured', true)->update(['featured' => false])`. S'applique à la création et à l'édition, dans une transaction.
@@ -458,3 +467,20 @@ Mesure faite avec la **Debugbar** (onglet *Queries*), et vérifiée avec `DB::en
   - `storage:link` est ajouté à `composer setup`
   - l'ancien fichier est supprimé quand on le remplace, ou quand on supprime le jeu
 - **Choix** : les champs du formulaire sont dans `games/fields.blade.php`, partagé par `create` et `edit` au lieu d'être dupliqué. `UpdateGameRequest` hérite de `StoreGameRequest` pour ne pas recopier les règles.
+
+---
+
+# Bilan des critères de réussite
+
+> Notes : depuis la mise à jour de l'énoncé 04, les notes sont affichées **sur 10** (« 9.6/10 »). Le seeder et la factory ont été adaptés (×2), et la validation accepte une note de 0 à 10.
+
+| Exercice | Critères | État |
+|---|---|---|
+| **01** Installation | site + `migrate:status` à `Ran`, dépôt privé sans `.env`, questions 1 à 12 + synthèse | ✅ |
+| **02** Routing / Blade | layout + `@yield`, Vite, 404 WishFlix, `/wishlist`, `/login`, liens `route()`, Sous le capot C1 à C3 | ✅ + bonus 1 à 4 |
+| **03** Eloquent | 4 tables, relations des deux côtés, `migrate:fresh --seed`, factory (20 jeux), plateformes sur la fiche, Sous le capot C1 à C3 | ✅ + bonus 1 à 3 |
+| **04** Requêtes | à la une, 6 mieux notés, filtre + recherche combinés, Debugbar, N+1 corrigé (30 → 13), `withCount`, pagination 9 + `withQueryString`, Sous le capot C1 et C2 | ✅ + bonus US3, défis 1 et 2 |
+| **05** Formulaires | CRUD jeux (`@csrf`, `@method`, validation, `old()`), `Route::resource` + binding, Form Requests, CRUD catégories et plateformes, Sous le capot C1 à C3 | ✅ + bonus 1 à 3 |
+
+Tests automatiques : `./vendor/bin/sail artisan test` (catalogue, formulaire de jeu, catégories, plateformes, bonus).
+

@@ -1,4 +1,4 @@
-# Fiche cours — Laravel (S1 → S5)
+# Fiche cours — Laravel (S1 → S6)
 
 ## S1 — Introduction, Docker et architecture
 
@@ -35,6 +35,12 @@ alias sail='sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'
 - **env('X', défaut)** — lit le `.env`, sinon valeur par défaut.
 - **Piège** — `View [welcom] not found` : lire la première ligne pointant votre code.
 - **Votre code** — `app/`, `routes/`, `resources/views/`, `database/migrations/` ; `vendor/` intouchable.
+
+### Annexe · Laravel, Symfony, NestJS
+- **Laravel** — PHP, prise en main rapide, écosystème mature.
+- **Symfony** — PHP, plus exigeant, très présent en France.
+- **NestJS** — mêmes idées (routing, ORM, DI) côté TypeScript.
+- **Règle** — concepts transversaux : un framework maîtrisé, le suivant s'apprend vite.
 
 ## S2 — Routing, contrôleurs et Blade
 
@@ -177,6 +183,7 @@ sail artisan make:migration add_address_to_locations_table --table=locations
 - **Formulaire GET** — champs dans l'URL ; `name` ↔ `query('name')`.
 - **Mémoire** — `value="{{ request('search') }}"`, `@selected(...)`.
 - **Piège** — `$categories` non passée → « Undefined variable $categories ».
+- **Piège** — `where('category_id', null)` sans `when()` : aucune quête affichée.
 ```php
 ->when($request->query('category'), fn ($q, $id) => $q->where('category_id', $id))
 ```
@@ -213,7 +220,7 @@ Category::withSum('quests', 'xp')->orderByDesc('quests_sum_xp')->get();
 ### 06 · Pagination
 - **paginate(n)** — remplace `get()` ; 2 requêtes : `count(*)` + `limit/offset`.
 - **?page=** — page courante lue automatiquement dans l'URL.
-- **links()** — génère les liens de pages (markup Tailwind).
+- **links()** — liens de pages (Tailwind) ; Bootstrap : `Paginator::useBootstrapFive()`.
 - **withQueryString()** — conserve filtres et recherche dans les liens.
 - **simplePaginate()** — sans total, Précédent / Suivant seulement.
 - **Piège** — sans `withQueryString()`, page 2 perd les filtres ; `limit` ≠ pagination.
@@ -229,8 +236,8 @@ Category::withSum('quests', 'xp')->orderByDesc('quests_sum_xp')->get();
 ### 01 · Le formulaire de création
 - **GET / POST** — GET lit (URL, favori) ; POST modifie (corps de requête).
 - **Deux routes** — `GET /quests/create` affiche, `POST /quests` traite.
-- **name** — clé de la saisie côté serveur ; absent = champ jamais reçu.
-- **name="location_ids[]"** — tableau de valeurs ; case décochée n'envoie rien.
+- **name** — clé de la saisie ; `location_ids[]` = tableau ; case décochée n'envoie rien.
+- **enctype** — `x-www-form-urlencoded` par défaut ; fichier → `multipart/form-data`.
 - **Piège** — `view()` après POST : F5 renvoie le formulaire, doublon ; rediriger (PRG).
 - **with('success', ...)** — donnée flash : lue par `session('success')`, une seule requête.
 - **Piège** — `create()` exige `$fillable` (S3) ; `/quests/create` protégée par `whereNumber('id')`.
@@ -243,8 +250,8 @@ Category::withSum('quests', 'xp')->orderByDesc('quests_sum_xp')->get();
 - **Piège** — 419 Page Expired : `@csrf` oublié sous la balise `<form>`.
 
 ### 03 · La validation
-- **$request->validate([...])** — règles par champ ; renvoie uniquement les données validées.
-- **Règles** — `required`, `string`, `integer`, `min`/`max`, `in`, `exists:table,col`, `unique`.
+- **$request->validate([...])** — renvoie les données validées ; `Arr::except()` retire `location_ids` avant `create()`.
+- **Règles** — `required`, `integer`, `min`/`max`, `in`, `exists:table,col`, `unique`, `location_ids.*`.
 - **Échec** — `ValidationException` → 302 vers le formulaire, erreurs et saisie flashées.
 - **old('title')** — saisie ratée ; `<textarea>` entre balises, sinon `@selected` / `@checked`.
 - **@error('title')** — affiche `$message` seulement si ce champ a échoué.
@@ -272,6 +279,7 @@ Category::withSum('quests', 'xp')->orderByDesc('quests_sum_xp')->get();
 - **Route::resource** — sept routes nommées : index, create, store, show, edit, update, destroy.
 - **only / except** — ne générer qu'une partie des sept routes.
 - **Route model binding** — `{quest}` + `Quest $quest` : modèle chargé, 404 si absent.
+- **$quest->load([...])** — eager loading sur le modèle injecté, remplace `with()`.
 - **--resource --model=Quest** — génère les sept méthodes vides, signatures typées.
 - **Piège** — `{quest}` ≠ `$quete` : pas de binding, `Quest` vide sans erreur.
 ```php
@@ -284,6 +292,7 @@ Route::resource('quests', QuestController::class)->where(['quest' => '[0-9]+']);
 - **rules() / messages()** — règles du chapitre 03 déplacées, messages `champ.règle`.
 - **$request->validated()** — données validées ; échec = `store()` jamais exécutée.
 - **Store / Update** — une classe par formulaire, règles ajustables séparément.
+- **Rule::unique(...)->ignore($this->quest)** — à l'édition, la quête garde son propre titre.
 ```bash
 sail artisan make:request StoreQuestRequest
 ```
@@ -294,6 +303,106 @@ sail artisan make:request StoreQuestRequest
 - **Injection** — `__construct(private QuestService $quests)` ; le conteneur instancie, jamais `new`.
 - **Contrôleur fin** — HTTP en entrée → service travaille → HTTP en sortie.
 - **Piège** — surdimensionné pour un CRUD sans règle métier.
+
+## S6 — Authentification et sécurité
+
+### 01 · Le starter kit Breeze
+- **Authentification** — vérifier qui vous êtes : identifiant et mot de passe.
+- **Autorisation** — décider ce qu'un utilisateur identifié a le droit de faire.
+- **Breeze** — starter kit Blade : routes, contrôleurs, vues générés, à adapter.
+- **Piège** — Breeze écrase layout, routes, CSS : `git status` propre avant.
+- **Tri** — modifié (`M`) → `git restore .` ; nouveau (`??`) → on garde.
+- **Nettoyage** — supprimer `tailwind.config.js`, `postcss.config.js` ; relancer `sail npm install`.
+- **routes/auth.php** — groupes `guest` / `auth` ; inclus par `require` en fin de `web.php`.
+```bash
+sail composer require laravel/breeze --dev
+sail artisan breeze:install blade
+git restore . && sail npm install
+```
+
+### 02 · La connexion
+- **Trajet** — `GET /login` → `POST /login` → 302 + cookie de session.
+- **Auth::attempt()** — vérifie email + mot de passe ; 5 échecs → blocage temporaire.
+- **regenerate()** — nouvel identifiant de session, l'ancien volé ne sert plus.
+- **intended()** — retour à la page demandée avant la connexion.
+- **Piège** — `Route [dashboard] not defined` : rediriger vers `quests.index`.
+- **@auth / @guest** — bloc connecté / invité ; `Auth::user()`, `$request->user()`.
+- **Piège** — déconnexion en POST + `@csrf`, jamais un lien GET ; pas d'`old()` sur `password`.
+```php
+return redirect()->intended(route('quests.index', absolute: false));
+```
+
+### 03 · Le mot de passe haché
+- **Hash** — empreinte à sens unique : la valeur d'origine est irrécupérable.
+- **Hachage ≠ chiffrement** — chiffrement réversible avec clé ; hachage jamais.
+- **$2y$12$…** — bcrypt, coût 12, sel aléatoire : deux empreintes différentes.
+- **Hash::check(saisie, empreinte)** — recalcule et compare ; une majuscule change tout.
+- **Cast `hashed`** — `'password' => 'hashed'` dans `User` : haché avant l'INSERT.
+- **Piège** — compte démo en clair dans `UserSeeder` : développement uniquement.
+```php
+Hash::check('secret123', User::first()->password);   // true
+```
+
+### 04 · Le middleware d'authentification
+- **Constat** — cacher un lien n'empêche pas de taper l'URL.
+- **Middleware** — filtre avant le contrôleur : laisse passer ou répond à sa place.
+- **Déjà vus** — `ValidateCsrfToken` (419), `guest` (connecté renvoyé ailleurs).
+- **auth** — invité → 302 vers `/login`, URL demandée mémorisée pour `intended()`.
+- **Règle** — protéger la route, pas le bouton ; noms de routes inchangés.
+```php
+Route::middleware('auth')->group(function () {
+    Route::resource('quests', QuestController::class)->except(['index', 'show']);
+});
+```
+
+### 05 · L'autorisation
+- **is_admin** — nouvelle migration `Schema::table`, `boolean()->default(false)`, cast `boolean`.
+- **Piège** — `is_admin` hors `$fillable` : impossible de s'auto-promouvoir par formulaire.
+- **Gate** — règle nommée, déclarée dans `AppServiceProvider::boot()`.
+- **can:admin** — `middleware(['auth', 'can:admin'])` : refus = 403.
+- **@can('admin')** — masque les boutons ; masquer n'est pas protéger.
+- **authorize()** — `$this->user()->can('admin')` dans la Form Request : seconde serrure.
+- **Policy** — règles par modèle (`update`, `delete`) ; `@can('update', $quest)`.
+```php
+Gate::define('admin', function (User $user) {
+    return $user->is_admin;
+});
+```
+
+### 06 · Les données de l'utilisateur connecté
+- **quest_user** — pivot à clé primaire composée : un couple joueur-quête unique.
+- **acceptedQuests()** — `belongsToMany(Quest::class)` : nom métier, pivot devinée.
+- **syncWithoutDetaching** — ajoute si absent ; `attach` ajoute toujours, `sync` remplace tout.
+- **Piège** — `attach()` au second clic → 500, couple déjà en clé primaire.
+- **Piège** — `user_id` en champ caché falsifiable : utiliser `$request->user()`.
+- **Routes** — groupe `auth` sans `can:admin` ; `contains($quest)` teste si déjà acceptée.
+```php
+$request->user()->acceptedQuests()->syncWithoutDetaching([$quest->id]);
+return back()->with('success', 'Quête acceptée !');
+```
+
+### 07 · La faille XSS
+- **XSS** — script de l'attaquant exécuté dans le navigateur d'une victime.
+- **{{ }}** — compilé en `e()` : `<`, `>`, `"`, `'`, `&` → entités HTML.
+- **{!! !!}** — sortie brute : un `<script>` saisi est exécuté.
+- **Gravité** — le script lit `_token` dans la page : CSRF contourné.
+- **Règle** — jamais de saisie brute dans `{!! !!}` ; échapper d'abord.
+```blade
+<p>{!! nl2br(e($quest->description)) !!}</p>
+```
+
+### 08 · L'injection SQL
+- **Injection SQL** — saisie collée dans le SQL qui en change le sens.
+- **' OR 1=1 -- x** — ferme la chaîne, condition toujours vraie, fin commentée.
+- **UNION** — lit une autre table (`users`) : d'où l'intérêt du hachage.
+- **Binding** — `?` + tableau : la valeur voyage à part, jamais comme SQL.
+- **Vigilance** — `DB::select`, `whereRaw`, `orderByRaw` : jamais de variable dans la chaîne.
+- **Piège** — un nom de colonne ne se lie pas : liste autorisée (`in_array`).
+```php
+DB::select("SELECT … WHERE title LIKE '%$q%'");          // concaténé : faille
+DB::select('SELECT … WHERE title LIKE ?', ["%{$q}%"]);   // lié : sûr
+Quest::where('title', 'like', "%{$q}%")->get();          // Eloquent : lié
+```
 
 ## Commandes à connaître
 
@@ -318,6 +427,10 @@ sail artisan make:request StoreQuestRequest
 | `sail artisan make:controller X --resource --model=Y` | Contrôleur aux sept méthodes CRUD |
 | `sail artisan route:list --name=quests` | Lister les routes d'une ressource |
 | `sail artisan lang:publish` | Publier les fichiers de traduction |
+| `sail composer require laravel/breeze --dev` | Installer le starter kit Breeze |
+| `sail artisan breeze:install blade` | Générer connexion, inscription, vues Blade |
+| `git status` / `git restore .` | Voir puis annuler les fichiers écrasés par Breeze |
+| `sail artisan make:policy X --model=Y` | Générer une policy (`app/Policies/`) |
 
 ## Lexique express
 
@@ -342,3 +455,8 @@ sail artisan make:request StoreQuestRequest
 - **Post/Redirect/Get** — répondre à un POST par une redirection vers un GET.
 - **Method spoofing** — champ caché `_method` simulant PUT, PATCH ou DELETE.
 - **Resource controller** — contrôleur aux sept actions CRUD conventionnelles.
+- **Hash** — empreinte à sens unique, valeur d'origine irrécupérable.
+- **Middleware** — filtre traversé par la requête avant le contrôleur.
+- **Gate / Policy** — règle d'autorisation nommée / règles regroupées par modèle.
+- **XSS** — script injecté dans une page, exécuté chez la victime.
+- **Injection SQL / Binding** — saisie qui réécrit une requête / valeur envoyée à part.
