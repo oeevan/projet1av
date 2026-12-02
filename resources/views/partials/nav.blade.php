@@ -28,7 +28,19 @@
 
     <div class="navbar-end wishflix-shell__user">
       <a href="{{ route('games.create') }}" class="btn btn-sm btn-primary btn-outline">Nouveau jeu</a>
-      <span class="wishflix-shell__user-label">Invité</span>
-      <a class="btn btn-primary btn-sm" href="{{ route('login') }}">Se connecter</a>
+
+      @guest
+        <span class="wishflix-shell__user-label">Invité</span>
+        <a class="btn btn-primary btn-sm" href="{{ route('login') }}">Se connecter</a>
+      @endguest
+
+      @auth
+        <span class="wishflix-shell__user-label">{{ Auth::user()->name }}</span>
+        {{-- Déconnexion = un POST protégé par le jeton CSRF, jamais un lien --}}
+        <form method="POST" action="{{ route('logout') }}">
+          @csrf
+          <button type="submit" class="btn btn-ghost btn-sm">Déconnexion</button>
+        </form>
+      @endauth
     </div>
   </header>

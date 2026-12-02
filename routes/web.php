@@ -19,10 +19,6 @@ Route::get('/wishlist', function () {
     return view('wishlist');
 })->name('wishlist');
 
-Route::get('/login', function () {
-    return view('login');
-})->name('login');
-
 Route::get('/hello', function () {
     return 'Hello WishFlix !';
 });
@@ -30,3 +26,6 @@ Route::get('/hello', function () {
 Route::get('/hello/{name}', function (string $name) {
     return "Hello $name !";
 });
+
+// Routes d'authentification de Breeze (login, logout, register…)
+require __DIR__.'/auth.php';

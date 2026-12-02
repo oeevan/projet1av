@@ -6,7 +6,6 @@
   @vite('resources/css/login.css')
 @endsection
 
-{{-- GET uniquement : le formulaire sera traité en S6 --}}
 @section('content')
         <section class="wish-login" aria-labelledby="login-title">
           <div class="card wish-login__card">
@@ -16,19 +15,25 @@
                 Connectez-vous pour proteger votre wishlist.
               </p>
 
-              <form class="wish-login__form" novalidate>
+              <form class="wish-login__form" method="POST" action="{{ route('login') }}">
+                @csrf
+
                 <label class="form-control" for="email">
                   <span class="label-text">Email</span>
-                  <input id="email" type="email" class="input input-bordered" />
+                  <input id="email" type="email" name="email" value="{{ old('email') }}" class="input input-bordered" autofocus />
+                  @error('email') <p class="label text-error">{{ $message }}</p> @enderror
                 </label>
 
+                {{-- Jamais de old() sur un mot de passe : il ne doit pas passer par la session --}}
                 <label class="form-control" for="password">
                   <span class="label-text">Mot de passe</span>
-                  <input
-                    id="password"
-                    type="password"
-                    class="input input-bordered"
-                  />
+                  <input id="password" type="password" name="password" class="input input-bordered" />
+                  @error('password') <p class="label text-error">{{ $message }}</p> @enderror
+                </label>
+
+                <label class="label">
+                  <input type="checkbox" name="remember" value="1" class="checkbox" />
+                  Se souvenir de moi
                 </label>
 
                 <button class="btn btn-primary" type="submit">
