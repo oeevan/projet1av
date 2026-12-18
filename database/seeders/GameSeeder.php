@@ -103,15 +103,42 @@ class GameSeeder extends Seeder
             );
         }
 
-        // Partie B (US1) : ~14 jeux de plus via la factory, dont LE jeu « à la une » (un seul, bonus 1 S5)
+        // Partie B (US1) : 14 jeux inventés créés avec la factory (note, année, durée et statut au hasard)
+        $inventes = [
+            ['Les Cendres de Valmor', 'RPG', 'Un forgeron parcourt un royaume brûlé pour rallumer la dernière flamme sacrée.'],
+            ['Néon Rōnin', 'Action', 'Dans une ville qui ne dort jamais, une mercenaire traque ceux qui ont volé sa mémoire.'],
+            ['L\'Archipel Oublié', 'Aventure', 'À bord d\'un petit voilier, explorez des îles qui disparaissent à chaque marée.'],
+            ['Couronnes de Fer', 'Stratégie', 'Unissez les clans du nord ou écrasez-les avant que l\'hiver ne tombe.'],
+            ['Le Dernier Phare', 'Aventure', 'La gardienne d\'un phare enquête sur les navires qui reviennent sans équipage.'],
+            ['Chroniques d\'Ombreval', 'RPG', 'Trois voyageurs doivent choisir entre sauver leur village et briser une ancienne malédiction.'],
+            ['Turbo Falaise', 'Action', 'Des courses folles sur des routes de montagne où chaque virage peut être le dernier.'],
+            ['Colonie Kepler', 'Stratégie', 'Construisez la première cité humaine sur une planète où les saisons durent dix ans.'],
+            ['La Forêt qui Murmure', 'Aventure', 'Un enfant suit les voix des arbres pour retrouver sa soeur.'],
+            ['Lames du Crépuscule', 'Action', 'Un duelliste affronte un par un les sept gardiens de la cité interdite.'],
+            ['L\'Alchimiste de Brume', 'RPG', 'Mélangez des ingrédients rares pour soigner une ville envahie par un brouillard étrange.'],
+            ['Empire des Sables', 'Stratégie', 'Gérez l\'eau, les caravanes et les alliances au coeur d\'un désert sans pitié.'],
+            ['Station Abysse', 'Aventure', 'À trois mille mètres sous la mer, le silence de la base cache quelque chose.'],
+            ['Griffes et Boulons', 'Action', 'Un chat mécanicien défend son quartier contre une armée de robots ménagers.'],
+        ];
         $allPlatforms = Platform::all();
 
-        Game::factory()->count(13)
-            ->recycle(Category::all())
-            ->create()
-            ->push(Game::factory()->featured()->recycle(Category::all())->create())
-            ->each(fn ($game) => $game->platforms()->attach(
-                $allPlatforms->random(rand(1, 3))->pluck('id')
-            ));
+        foreach ($inventes as $index => [$title, $category, $synopsis]) {
+            $factory = Game::factory();
+
+            // Le premier est LE jeu « à la une » (un seul, bonus 1 S5)
+            if ($index === 0) {
+                $factory = $factory->featured();
+            }
+
+            $game = $factory->create([
+                'title' => $title,
+                'slug' => Str::slug($title),
+                'synopsis' => $synopsis,
+                'category_id' => $categories[$category],
+                'cover_url' => 'https://picsum.photos/seed/'.Str::slug($title).'/300/450',
+            ]);
+
+            $game->platforms()->attach($allPlatforms->random(rand(1, 3))->pluck('id'));
+        }
     }
 }
