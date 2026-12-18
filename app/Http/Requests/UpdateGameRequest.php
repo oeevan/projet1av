@@ -8,6 +8,11 @@ namespace App\Http\Requests;
  */
 class UpdateGameRequest extends StoreGameRequest
 {
+    public function authorize(): bool
+    {
+        return $this->user()->can('update', $this->route('game'));
+    }
+
     public function rules(): array
     {
         $rules = parent::rules();

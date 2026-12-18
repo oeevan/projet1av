@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\GameStatus;
+use App\Models\Game;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -15,7 +16,7 @@ class StoreGameRequest extends FormRequest
     public function authorize(): bool
     {
         // Vérification côté serveur : masquer un bouton ne suffit pas
-        return $this->user()->can('admin');
+        return $this->user()->can('create', Game::class);
     }
 
     /**

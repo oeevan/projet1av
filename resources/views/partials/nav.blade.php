@@ -31,7 +31,7 @@
     </nav>
 
     <div class="navbar-end wishflix-shell__user">
-      @can('admin')
+      @can('create', App\Models\Game::class)
         <a href="{{ route('games.create') }}" class="btn btn-sm btn-primary btn-outline">Nouveau jeu</a>
       @endcan
 

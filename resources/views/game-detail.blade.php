@@ -72,7 +72,7 @@
               <a class="btn btn-outline" href="{{ route('wishlist') }}"
                 >Voir ma wishlist</a
               >
-              @can('admin')
+              @can('update', $game)
               <div class="flex gap-2 my-4">
                 <a href="{{ route('games.edit', $game) }}" class="btn btn-sm btn-outline">Modifier</a>
 

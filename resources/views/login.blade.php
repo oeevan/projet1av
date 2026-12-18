@@ -41,6 +41,10 @@
                 </button>
               </form>
 
+              @guest
+                <a class="link link-primary" href="{{ route('register') }}">Créer un compte</a>
+              @endguest
+
               <div class="divider"></div>
 
               <p class="wish-login__demo-title">Compte demo</p>
