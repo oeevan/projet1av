@@ -26,8 +26,3 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
-
-# Fichiers d assistants IA (locaux, non versionnés)
-CLAUDE.md
-AGENTS.md
-/.claude
