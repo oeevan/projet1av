@@ -20,12 +20,10 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
     Route::resource('platforms', PlatformController::class)->except(['show']);
 });
 
-Route::get('/wishlist', function () {
-    return view('wishlist');
-})->name('wishlist');
-
 // Actions réservées aux joueurs connectés (pas besoin d'être admin)
 Route::middleware('auth')->group(function () {
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');
+    Route::delete('/wishlist/{game}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
     Route::post('/wishlist/{game}', [WishlistController::class, 'store'])->name('wishlist.store');
 });
 

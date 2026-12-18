@@ -16,7 +16,9 @@
       </a>
       <a @class(['wishflix-shell__link', 'wishflix-shell__link--active' => request()->routeIs('wishlist')]) href="{{ route('wishlist') }}">
         Wishlist
-        <span class="badge badge-secondary badge-sm">3</span>
+        @auth
+          <span class="badge badge-secondary badge-sm">{{ Auth::user()->wishlist()->count() }}</span>
+        @endauth
       </a>
       @can('admin')
       <a @class(['wishflix-shell__link', 'wishflix-shell__link--active' => request()->routeIs('categories.*')]) href="{{ route('categories.index') }}">

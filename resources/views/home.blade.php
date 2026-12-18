@@ -30,7 +30,16 @@
 
           <div class="wishflix-hero__actions">
             <a class="btn btn-primary btn-lg" href="{{ route('games.show', $featured) }}">Voir la fiche</a>
-            <button class="btn btn-outline btn-lg">Ajouter a la wishlist</button>
+            @auth
+              @if (in_array($featured->id, $wishlistIds))
+                <span class="badge badge-success">Dans ma wishlist</span>
+              @else
+                <form method="POST" action="{{ route('wishlist.store', $featured) }}">
+                  @csrf
+                  <button type="submit" class="btn btn-outline btn-lg">Ajouter a la wishlist</button>
+                </form>
+              @endif
+            @endauth
           </div>
         </div>
       </div>
@@ -102,10 +111,12 @@
           <div class="stat-value text-secondary">{{ $games->total() }}</div>
         </div>
 
-        <div class="stat">
-          <div class="stat-title">Ma wishlist</div>
-          <div class="stat-value text-accent">3</div>
-        </div>
+        @auth
+          <div class="stat">
+            <div class="stat-title">Ma wishlist</div>
+            <div class="stat-value text-accent">{{ count($wishlistIds) }}</div>
+          </div>
+        @endauth
       </div>
     </div>
 

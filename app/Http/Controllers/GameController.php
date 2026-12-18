@@ -28,6 +28,8 @@ class GameController extends Controller
 
         return view('home', [
             'games' => $games,
+            // Une seule requête, quel que soit le nombre de cartes (tableau vide pour un invité)
+            'wishlistIds' => $request->user()?->wishlist()->pluck('games.id')->all() ?? [],
             'categories' => Category::withCount('games')->orderBy('name')->get(),
             'featured' => Game::with(['category', 'platforms'])->where('featured', true)->inRandomOrder()->first(),
             'topRated' => Game::with('category')->orderByDesc('rating')->limit(6)->get(),
