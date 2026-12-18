@@ -15,6 +15,9 @@ fi
 
 ./vendor/bin/sail up -d --wait
 
+# Reste d'un ancien « npm run dev » : sans ce serveur, les pages s'afficheraient sans CSS
+rm -f public/hot
+
 if ! grep -q '^APP_KEY=base64' .env; then
   ./vendor/bin/sail composer setup               # clé, base remplie, CSS compilés
 else
