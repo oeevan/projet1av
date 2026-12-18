@@ -404,6 +404,30 @@ DB::select('SELECT … WHERE title LIKE ?', ["%{$q}%"]);   // lié : sûr
 Quest::where('title', 'like', "%{$q}%")->get();          // Eloquent : lié
 ```
 
+## Dans WishFlix : où voir chaque notion
+
+| Séance | Notion | Fichier du projet |
+|---|---|---|
+| S1 | Front controller, démarrage | `public/index.php`, `bootstrap/app.php` |
+| S1 | Services Docker, configuration | `compose.yaml`, `.env.example`, `start.sh` |
+| S2 | Routes nommées | `routes/web.php` |
+| S2 | Layout, fragments, pages d'erreur | `resources/views/layouts/`, `partials/`, `errors/` |
+| S2 | CSS avec Vite | `vite.config.js`, `resources/css/` |
+| S3 | Modèles et relations | `app/Models/` |
+| S3 | Migrations, factories, seeders | `database/` |
+| S3 | Enum, slug dans l'URL | `app/Enums/GameStatus.php`, route `/game/{game:slug}` |
+| S4 | Filtres, eager loading, pagination | `GameController::index()` |
+| S4 | Détecter un N+1 | `AppServiceProvider` (`preventLazyLoading`), Debugbar |
+| S5 | Validation | `app/Http/Requests/` |
+| S5 | Resource controllers, binding | `CategoryController`, `PlatformController`, `GameController` |
+| S5 | Service | `app/Services/GameService.php` |
+| S6 | Connexion, inscription | `routes/auth.php`, `app/Http/Controllers/Auth/`, `login.blade.php`, `register.blade.php` |
+| S6 | Gate et Policy | `AppServiceProvider`, `app/Policies/GamePolicy.php` |
+| S6 | Données de l'utilisateur | `User::wishlist()`, `WishlistController`, pivot `game_user` |
+| S6 | XSS et injection SQL | `tests/Feature/SecurityTest.php` |
+
+> Les exemples de la fiche viennent de **Campus Quest** (le projet du cours) : `Quest` correspond à `Game`, `Location` à `Platform`, et `acceptedQuests()` à `wishlist()`.
+
 ## Commandes à connaître
 
 | Commande | Effet |

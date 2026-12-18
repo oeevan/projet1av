@@ -1,5 +1,7 @@
 # Guide pas à pas — Exercice 06 (Authentification et sécurité)
 
+> ✅ **Exercice terminé** : ce guide sert à comprendre les étapes ou à les refaire. Petites différences avec le code final : le back-office des jeux utilise `GamePolicy` (bonus 3) au lieu de la Gate `admin`, et la pivot `game_user` a `cascadeOnDelete()`.
+
 Adapté à **ce projet** (Laravel 13, `GameService`, Form Requests, CRUD catégories/plateformes, `preventLazyLoading`).
 Énoncé complet : [exercice-06-authentification-securite.md](exercice-06-authentification-securite.md).
 

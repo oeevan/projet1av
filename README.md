@@ -140,6 +140,16 @@ readme/                                 → énoncés 01 à 06, fiche de révisi
 
 ---
 
+## 📖 Documents
+
+| Fichier | À quoi il sert |
+|---|---|
+| [REPONSES.md](REPONSES.md) | Réponses aux questions des séances 1 à 6 |
+| [readme/FICHE-COURS.md](readme/FICHE-COURS.md) | Fiche de révision, avec où voir chaque notion dans le projet |
+| [readme/](readme/README.md) | Énoncés des 6 exercices et guide de l'exercice 06 |
+
+---
+
 ## 🛠️ Commandes utiles
 
 Préfixe : `./vendor/bin/sail` (ou `sail` avec l'alias).

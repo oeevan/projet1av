@@ -1,4 +1,19 @@
-# REPONSES — Exercice 01
+# REPONSES — WishFlix (séances 1 à 6)
+
+| Séance | Contenu |
+|---|---|
+| 1 | Questions 1 à 12, synthèse de la requête `GET /`, bonus Artisan |
+| 2 | Sous le capot C1 à C3 (questions 1 à 19) + bonus |
+| 3 | Sous le capot C1 à C3 (questions 1 à 19) + bonus |
+| 4 | Mesure du N+1, Sous le capot C1 et C2 (questions 1 à 9) + bonus |
+| 5 | Sous le capot C1 à C3 + partie B et bonus |
+| 6 | Sous le capot C1 à C3 + observations, partie B et bonus |
+
+---
+
+# Séance 1 — Exercice 01
+
+> Ces réponses décrivent le projet **tel qu'il était à la séance 1** (juste après l'installation). Depuis, il a plus de routes, de modèles et de tables.
 
 ## Palier 1
 
@@ -230,7 +245,8 @@ flowchart TD
 **17.** C'est **`handleMatchedRoute`** de `Illuminate/Routing/AbstractRouteCollection.php` qui lance `NotFoundHttpException('The route %s could not be found.')` — la **même exception** qu'`abort(404)`.
 - Méthode : recherche du message dans `vendor/laravel/framework/src/Illuminate/Routing/`.
 
-**18.** Avec `abort(403)` : la page **403 « Forbidden » de Laravel** s'affiche (pas la nôtre). `errors::403` n'existe pas dans `resources/views/errors/`, donc Laravel la trouve dans le 2ᵉ dossier : `Illuminate/Foundation/Exceptions/views/403.blade.php`.
+**18.** (observé en S2) Avec `abort(403)` : la page **403 « Forbidden » de Laravel** s'affiche (pas la nôtre). `errors::403` n'existe pas dans `resources/views/errors/`, donc Laravel la trouve dans le 2ᵉ dossier : `Illuminate/Foundation/Exceptions/views/403.blade.php`.
+- Depuis le bonus 4 de la S6, `resources/views/errors/403.blade.php` existe : comme notre dossier est cherché en premier, c'est maintenant la page 403 WishFlix qui s'affiche.
 
 **19.** Résumé : `abort(404)` (`Foundation/helpers.php`) appelle `Application::abort` (`Foundation/Application.php`) qui lance une `NotFoundHttpException`. Une URL sans route lance la même exception dans `AbstractRouteCollection::handleMatchedRoute`. L'exception remonte jusqu'au `Handler` (`Foundation/Exceptions/Handler.php`) : `renderHttpException` enregistre les dossiers `errors::` (`RegisterErrorViewPaths::__invoke`), puis `getHttpExceptionView` construit le nom `errors::404`. Comme `resources/views/errors` est cherché en premier, c'est notre `404.blade.php` WishFlix qui est rendu, avec le code HTTP 404.
 
@@ -505,6 +521,15 @@ Mesure faite avec la **Debugbar** (onglet *Queries*), et vérifiée avec `DB::en
 - **Choix** : la pivot `game_user` utilise `cascadeOnDelete()`, pour pouvoir supprimer un jeu présent dans une wishlist. Le back-office des jeux utilise `GamePolicy` (bonus 3), les catégories et plateformes la Gate `admin`.
 
 Tests de ces points : `SecurityTest`, `BackOfficeAccessTest`, `WishlistTest`, `BonusSecurityTest`.
+
+## Partie B et bonus Séance 6
+
+- **US1, ma page wishlist** : `GET /wishlist` passe par `WishlistController@index`, réservé aux connectés. Les jeux sont chargés avec `with(['category', 'platforms'])`, donc le nombre de requêtes ne dépend pas du nombre de jeux. « Retirer » est un formulaire `DELETE /wishlist/{game}` qui fait `detach()`. Si la liste est vide, un message renvoie au catalogue.
+- **US2, la wishlist dans le catalogue** : les identifiants sont chargés en **une** requête (`pluck('games.id')`), puis chaque carte teste `in_array()`. Un invité ne voit ni bouton ni badge.
+- **Bonus 1, inscription** : page `/register`. `is_admin` n'est pas dans `$fillable` et vaut `false` par défaut, donc ajouter `is_admin=1` au formulaire ne sert à rien.
+- **Bonus 2, back-office complet protégé** : catégories et plateformes sont derrière `auth` + `can:admin`, et leurs Form Requests vérifient la Gate.
+- **Bonus 3, `GamePolicy`** : `create`, `update` et `delete` renvoient `$user->is_admin`. Elle est utilisée dans les routes (`middlewareFor`), les Form Requests et les vues (`@can`).
+- **Bonus 4, page 403** : `errors/403.blade.php`, sur le modèle de la 404.
 
 ---
 
