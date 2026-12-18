@@ -1,6 +1,6 @@
 # 🎮 WishFlix
 
-> Catalogue de jeux vidéo avec wishlist. Projet fil rouge du cours **Programmation avancée — Framework Laravel** (IUT Metz).
+> Un catalogue de jeux vidéo où chacun garde la liste des jeux qu'il veut faire. Projet fil rouge du cours **Programmation avancée — Framework Laravel** (IUT Metz).
 
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)
@@ -9,70 +9,88 @@
 
 ---
 
-## 🚀 Installation (3 commandes)
+## 🎯 À quoi ça sert ?
 
-> **Seul prérequis : Docker Desktop lancé.** Pas besoin de PHP, Composer ni Node sur ta machine : tout tourne dans Docker.
-> **Windows** : travaille dans un terminal **WSL (Ubuntu)**, avec le projet cloné dans `~/` (pas dans `/mnt/c/...`). Les commandes sont ensuite les mêmes que sur Mac et Linux.
+WishFlix permet de **trouver un jeu** et de **le mettre de côté** pour plus tard.
 
-Depuis le dossier du projet :
+| Qui | Ce qu'il peut faire |
+|---|---|
+| 👀 **Visiteur** (sans compte) | parcourir le catalogue, chercher un titre, filtrer par catégorie, ouvrir une fiche |
+| 🎮 **Joueur** (connecté) | tout ça, plus sa **wishlist** : ajouter et retirer des jeux |
+| 🛠️ **Administrateur** | tout ça, plus le **back-office** : créer, modifier, supprimer jeux, catégories et plateformes |
+
+---
+
+## 🚀 Lancer le projet : 1 commande
+
+**Seul prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/) démarré.** PHP, Composer et Node ne sont pas nécessaires sur ta machine.
 
 ```bash
-# 1. Installe les dépendances PHP (avec TON utilisateur, pas root) et crée le .env
-docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app composer:2 sh -c "composer install --ignore-platform-reqs && cp -n .env.example .env"
-
-# 2. Démarre PHP + MariaDB (la 1re fois : ~5 min, le temps de construire l'image)
-./vendor/bin/sail up -d --wait
-
-# 3. Prépare tout : clé, base remplie (20 jeux), CSS compilés
-./vendor/bin/sail composer setup
+git clone https://github.com/oeevan/projet1av.git wishflix && cd wishflix && ./start.sh
 ```
 
-👉 Ouvre **http://localhost**
+Projet déjà téléchargé ? `./start.sh` suffit. La première fois prend quelques minutes, puis ouvre **http://localhost**.
 
-| Ensuite | Commande |
+> **Windows** : travaille dans un terminal **WSL (Ubuntu)**, avec le projet dans `~/`.
+
+### Comptes de démonstration
+
+| Rôle | Email | Mot de passe |
+|---|---|---|
+| Administrateur | `admin@wishflix.com` | `admin1234` |
+| Joueur | `demo@wishflix.com` | `demo1234` |
+
+Tu peux aussi créer ton propre compte (joueur) sur `/register`.
+
+### Ensuite
+
+| Je veux… | Commande |
 |---|---|
+| Relancer | `./start.sh` |
 | Arrêter | `./vendor/bin/sail down` |
-| Relancer | `./vendor/bin/sail up -d` |
-| Remettre la base à zéro | `./vendor/bin/sail artisan migrate:fresh --seed` |
-| CSS rechargé en direct (dev) | `./vendor/bin/sail npm run dev` (laisser ouvert) |
+| Repartir d'une base neuve (⚠️ efface les données) | `./start.sh --reset` |
+| Lancer les tests | `./vendor/bin/sail artisan test` |
 
-> 💡 Raccourci : `alias sail='./vendor/bin/sail'`, puis `sail up -d`, `sail artisan ...`
+### Ce que fait `start.sh`
+
+1. Installe les dépendances PHP dans un conteneur (la première fois).
+2. Crée le fichier `.env` à partir de `.env.example`.
+3. Démarre PHP et MariaDB avec **Laravel Sail**.
+4. Prépare la base (tables + données d'exemple) et compile les CSS.
 
 ### En cas de souci
 
 | Message | Solution |
 |---|---|
-| `port is already allocated` (80 ou 3306) | Un autre projet tourne : `docker ps` puis `docker stop <nom>`. Ou ajoute `APP_PORT=8080` / `FORWARD_DB_PORT=3307` dans `.env` (site sur http://localhost:8080). |
-| `Permission denied` dans `vendor/` | `vendor/` a été créé par root : `sudo chown -R $USER:$USER .` puis relance l'étape 3. |
-| `The "WWWUSER" variable is not set` | Passe par `./vendor/bin/sail` (il remplit `WWWUSER`/`WWWGROUP` tout seul) plutôt que `docker compose`. |
+| `Docker n'est pas démarré` | Ouvre Docker Desktop, attends qu'il soit prêt, relance. |
+| `port is already allocated` | Un autre projet utilise le port 80 ou 3306 : arrête-le, ou ajoute `APP_PORT=8080` / `FORWARD_DB_PORT=3307` dans `.env`. |
+| `Permission denied` dans `vendor/` | `sudo chown -R $USER:$USER .` puis relance. |
 
 ---
 
 ## ✨ Fonctionnalités
 
-- 🏠 **Accueil** : jeu « à la une », les 6 mieux notés, catalogue **paginé** (9 par page)
-- 🔎 **Recherche** par titre + **filtre** par catégorie (avec le nombre de jeux), combinables, conservés d'une page à l'autre
-- 🏆 Catégories classées par **note moyenne**
-- 📄 **Fiche jeu** sur une URL lisible (`/game/the-witcher-3`) : catégorie, plateformes, statut
-- 🛠️ **Back-office** : créer, modifier, supprimer un jeu (formulaire validé, jaquette par URL ou fichier) ; gérer catégories et plateformes
-- ❤️ **Wishlist** et 🔐 **Connexion** (pages statiques pour l'instant)
-- 🚫 **Page 404** aux couleurs de WishFlix
-- 🐞 **Debugbar** en bas de page (en dev) pour voir les requêtes SQL
+- 🏠 **Accueil** : jeu « à la une », 6 mieux notés, catalogue paginé (9 par page), catégories par note moyenne
+- 🔎 **Recherche** par titre et **filtre** par catégorie, combinables
+- 📄 **Fiche jeu** sur une URL lisible (`/game/elden-ring`)
+- ❤️ **Wishlist** personnelle, visible aussi sur le catalogue
+- 🔐 **Comptes** : inscription, connexion, déconnexion, mots de passe hachés
+- 🛠️ **Back-office** : formulaires validés, jaquette par URL ou fichier
+- 🛡️ **Sécurité** : jeton CSRF, affichage échappé (XSS), requêtes à valeurs liées (injection SQL)
+- 🚫 Pages **403** et **404** aux couleurs de WishFlix
 
 ---
 
 ## 🗺️ Pages
 
-| URL | Page |
-|---|---|
-| `/` | Catalogue |
-| `/?search=zelda&category=2&page=2` | Catalogue filtré |
-| `/game/{slug}` | Fiche d'un jeu (ex. `/game/elden-ring`) |
-| `/wishlist` | Ma wishlist |
-| `/login` | Connexion |
-| `/games/create`, `/games/{id}/edit` | Créer / modifier un jeu |
-| `/categories`, `/platforms` | Gérer catégories et plateformes |
-| `/n-importe-quoi` | Page 404 |
+| URL | Page | Accès |
+|---|---|---|
+| `/` | Catalogue (`?search=`, `?category=`, `?page=`) | tous |
+| `/game/{slug}` | Fiche d'un jeu | tous |
+| `/register`, `/login` | Inscription, connexion | visiteur |
+| `/wishlist` | Ma wishlist | connecté |
+| `/games/create`, `/games/{id}/edit` | Créer / modifier un jeu | admin |
+| `/categories`, `/platforms` | Catégories et plateformes | admin |
 
 ---
 
@@ -81,6 +99,8 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app composer:2 sh -c
 ```
 categories ──< games >──< platforms
                   └── game_platform (pivot)
+
+users >──< games      (la wishlist, pivot game_user)
 ```
 
 | Relation | Code |
@@ -88,6 +108,7 @@ categories ──< games >──< platforms
 | Un jeu a **une** catégorie | `Game::category()` → `belongsTo` |
 | Une catégorie a **plusieurs** jeux | `Category::games()` → `hasMany` |
 | Un jeu a **plusieurs** plateformes, et inversement | `belongsToMany`, avec la pivot `game_platform` |
+| Un joueur a **plusieurs** jeux dans sa wishlist | `User::wishlist()` → `belongsToMany`, avec la pivot `game_user` |
 
 Statut d'un jeu : enum `GameStatus` (`Released`, `Upcoming`, `EarlyAccess`).
 
@@ -98,10 +119,11 @@ Statut d'un jeu : enum `GameStatus` (`Released`, `Upcoming`, `EarlyAccess`).
 ```
 app/
 ├── Enums/GameStatus.php                → les statuts possibles
-├── Http/Controllers/                   → Game (catalogue, fiche, CRUD), Category, Platform
+├── Http/Controllers/                   → Game (catalogue, fiche, CRUD), Category, Platform, Wishlist, Auth/
 ├── Http/Requests/                      → validation des formulaires (Form Requests)
-├── Models/                             → Game, Category, Platform
-├── Providers/AppServiceProvider.php    → preventLazyLoading (alerte N+1)
+├── Models/                             → Game, Category, Platform, User
+├── Policies/GamePolicy.php             → qui peut gérer les jeux
+├── Providers/AppServiceProvider.php    → Gate admin, preventLazyLoading (alerte N+1)
 └── Services/GameService.php            → règles métier des jeux (slug, jaquette, à la une)
 database/
 ├── migrations/                         → structure des tables
@@ -110,8 +132,8 @@ database/
 resources/
 ├── views/                              → pages Blade (layouts/, partials/, errors/)
 └── css/                                → app.css (Tailwind + DaisyUI) + un CSS par page
-routes/web.php                          → les URL
-tests/Feature/                          → tests du catalogue
+routes/web.php, routes/auth.php         → les URL (site, puis connexion)
+tests/Feature/                          → tests automatiques
 REPONSES.md                             → réponses aux questions des séances
 readme/                                 → énoncés 01 à 06, fiche de révision (S1 → S6), guide de l'exercice 06
 ```
@@ -139,4 +161,4 @@ Préfixe : `./vendor/bin/sail` (ou `sail` avec l'alias).
 - [x] **Séance 3** : Eloquent (modèles, relations, factories, seeders) + bonus (slug, enum)
 - [x] **Séance 4** : à la une, filtres, recherche, Debugbar, N+1 corrigé (30 → 13 requêtes), `withCount`, pagination + bonus (`withAvg`, `inRandomOrder`)
 - [x] **Séance 5** : CRUD des jeux (CSRF, validation, `Route::resource`, Form Requests), CRUD catégories/plateformes + bonus (à la une unique, `GameService`, upload de jaquette)
-- [ ] **Séance 6** : authentification et sécurité — en cours : A1 à A3 faits (Breeze, connexion, compte démo) ([énoncé](readme/exercice-06-authentification-securite.md), [guide pas à pas](readme/GUIDE-exercice-06.md))
+- [x] **Séance 6** : connexion (Breeze), rôles, wishlist, XSS et injection SQL + bonus (inscription, `GamePolicy`, page 403) — [énoncé](readme/exercice-06-authentification-securite.md)
