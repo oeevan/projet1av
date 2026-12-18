@@ -29,7 +29,8 @@ class GameFactory extends Factory
             'release_year' => fake()->numberBetween(2000, 2026),
             'rating' => fake()->randomFloat(1, 4, 10),
             'playtime_hours' => fake()->numberBetween(5, 200),
-            'cover_url' => 'https://placehold.co/300x450/1f2937/f9fafb/png?text='.urlencode($title),
+            // Photo libre au hasard (toujours la même pour un titre donné)
+            'cover_url' => 'https://picsum.photos/seed/'.Str::slug($title).'/300/450',
             'featured' => false,
             'status' => fake()->randomElement(GameStatus::cases()),
             'category_id' => Category::factory(),

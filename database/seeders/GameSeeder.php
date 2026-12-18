@@ -23,6 +23,7 @@ class GameSeeder extends Seeder
         $games = [
             [
                 'title' => 'The Witcher 3',
+                'steam_id' => 292030,
                 'synopsis' => 'Incarnez Geralt de Riv, un chasseur de monstres professionnel, dans un monde ouvert fantastique.',
                 'release_year' => 2015,
                 'rating' => 9.6,
@@ -32,6 +33,7 @@ class GameSeeder extends Seeder
             ],
             [
                 'title' => 'Elden Ring',
+                'steam_id' => 1245620,
                 'synopsis' => "Un RPG d'action en monde ouvert développé par FromSoftware et George R.R. Martin.",
                 'release_year' => 2022,
                 'rating' => 9.8,
@@ -41,6 +43,7 @@ class GameSeeder extends Seeder
             ],
             [
                 'title' => 'Cyberpunk 2077',
+                'steam_id' => 1091500,
                 'synopsis' => 'Plongez dans Night City, une mégalopole obsédée par le pouvoir, le glamour et les modifications corporelles.',
                 'release_year' => 2020,
                 'rating' => 9.0,
@@ -50,6 +53,7 @@ class GameSeeder extends Seeder
             ],
             [
                 'title' => 'Red Dead Redemption 2',
+                'steam_id' => 1174180,
                 'synopsis' => "L'épopée de hors-la-loi Arthur Morgan et de la bande de Dutch van der Linde.",
                 'release_year' => 2018,
                 'rating' => 9.4,
@@ -59,6 +63,7 @@ class GameSeeder extends Seeder
             ],
             [
                 'title' => 'God of War',
+                'steam_id' => 1593500,
                 'synopsis' => 'Kratos et son fils Atreus entreprennent un voyage épique dans les royaumes nordiques.',
                 'release_year' => 2018,
                 'rating' => 9.6,
@@ -68,6 +73,7 @@ class GameSeeder extends Seeder
             ],
             [
                 'title' => 'Civilization VI',
+                'steam_id' => 289070,
                 'synopsis' => 'Bâtissez un empire qui résistera à l\'épreuve du temps, de l\'Antiquité à l\'ère de l\'information.',
                 'release_year' => 2016,
                 'rating' => 8.8,
@@ -85,8 +91,8 @@ class GameSeeder extends Seeder
                 'release_year' => $data['release_year'],
                 'rating' => $data['rating'],
                 'playtime_hours' => $data['playtime_hours'],
-                // Image de remplacement affichant le titre (le service de la maquette, via.assets.so, ne répond plus)
-                'cover_url' => 'https://placehold.co/300x450/1f2937/f9fafb/png?text='.urlencode($data['title']),
+                // Jaquette officielle, affichée depuis les serveurs de Steam (le lien de la maquette ne répond plus)
+                'cover_url' => "https://shared.steamstatic.com/store_item_assets/steam/apps/{$data['steam_id']}/library_600x900.jpg",
                 'featured' => $data['featured'] ?? false,
                 'status' => GameStatus::Released,
                 'category_id' => $categories[$data['category']],
