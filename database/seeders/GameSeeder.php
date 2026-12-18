@@ -77,7 +77,7 @@ class GameSeeder extends Seeder
             ],
         ];
 
-        foreach ($games as $index => $data) {
+        foreach ($games as $data) {
             $game = Game::create([
                 'title' => $data['title'],
                 'slug' => Str::slug($data['title']),
@@ -85,7 +85,8 @@ class GameSeeder extends Seeder
                 'release_year' => $data['release_year'],
                 'rating' => $data['rating'],
                 'playtime_hours' => $data['playtime_hours'],
-                'cover_url' => 'https://via.assets.so/game.png?id='.($index + 1).'&q=95&w=300&h=450&fit=cover',
+                // Image de remplacement affichant le titre (le service de la maquette, via.assets.so, ne répond plus)
+                'cover_url' => 'https://placehold.co/300x450/1f2937/f9fafb/png?text='.urlencode($data['title']),
                 'featured' => $data['featured'] ?? false,
                 'status' => GameStatus::Released,
                 'category_id' => $categories[$data['category']],
