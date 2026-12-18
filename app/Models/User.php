@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -30,5 +31,11 @@ class User extends Authenticatable
             // Volontairement absent de Fillable : personne ne peut s'auto-déclarer admin
             'is_admin' => 'boolean',
         ];
+    }
+
+    /** Les jeux mis de côté (table pivot game_user). */
+    public function wishlist(): BelongsToMany
+    {
+        return $this->belongsToMany(Game::class);
     }
 }

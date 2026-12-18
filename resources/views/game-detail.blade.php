@@ -59,7 +59,16 @@
             </ul>
 
             <div class="wish-detail__actions">
-              <button class="btn btn-secondary">Ajouter a la wishlist</button>
+              @auth
+                @if (Auth::user()->wishlist->contains($game))
+                  <span class="badge badge-success">Dans votre wishlist</span>
+                @else
+                  <form method="POST" action="{{ route('wishlist.store', $game) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-secondary">Ajouter à ma wishlist</button>
+                  </form>
+                @endif
+              @endauth
               <a class="btn btn-outline" href="{{ route('wishlist') }}"
                 >Voir ma wishlist</a
               >

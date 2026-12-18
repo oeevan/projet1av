@@ -3,6 +3,7 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\PlatformController;
+use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [GameController::class, 'index'])->name('home');
@@ -22,6 +23,11 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
 Route::get('/wishlist', function () {
     return view('wishlist');
 })->name('wishlist');
+
+// Actions réservées aux joueurs connectés (pas besoin d'être admin)
+Route::middleware('auth')->group(function () {
+    Route::post('/wishlist/{game}', [WishlistController::class, 'store'])->name('wishlist.store');
+});
 
 Route::get('/hello', function () {
     return 'Hello WishFlix !';
