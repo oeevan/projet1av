@@ -470,6 +470,44 @@ Mesure faite avec la **Debugbar** (onglet *Queries*), et vérifiée avec `DB::en
 
 ---
 
+# Séance 6 — Sous le capot
+
+## C1 — Qui vous renvoie vers `/login` ?
+
+**Chemin** : `Illuminate/Auth/Middleware/Authenticate.php` → `handle`, `authenticate`, `unauthenticated`, `redirectTo` ; `Illuminate/Foundation/Exceptions/Handler.php` → `unauthenticated` ; `Illuminate/Foundation/Configuration/ApplicationBuilder.php` (ligne 262).
+
+- **Exception lancée** : `handle()` appelle `authenticate()`, qui teste `guard->check()`. Si personne n'est connecté, `unauthenticated()` lance une **`AuthenticationException`**, avec l'URL de redirection dedans.
+- **Où elle devient une redirection** : dans `Handler::unauthenticated()`, avec `redirect()->guest($redirectTo)`. `guest()` mémorise la page demandée, pour que `intended()` y revienne après la connexion.
+- **Pourquoi la route doit s'appeler `login`** : Laravel configure par défaut `redirectGuestsTo(fn () => route('login'))`. Sans route de ce nom, `route('login')` échoue.
+- **Requête qui attend du JSON** : pas de redirection, mais `{"message":"Unauthenticated."}` avec le code **401** (vérifié avec curl).
+
+## C2 — Comment `Auth::attempt()` vérifie le mot de passe ?
+
+**Chemin** : `Illuminate/Auth/SessionGuard.php` → `attempt`, `hasValidCredentials`, `login` ; `Illuminate/Auth/EloquentUserProvider.php` → `retrieveByCredentials`, `validateCredentials`.
+
+- **Ordre** : 1) `retrieveByCredentials()` cherche l'utilisateur **par l'email seulement** (les clés qui contiennent « password » sont retirées, puis `where(...)->first()`) ; 2) `hasValidCredentials()` vérifie ensuite le mot de passe.
+- **Méthode qui compare à l'empreinte** : `validateCredentials()` → `$this->hasher->check($plain, $hashed)`.
+- **Si les identifiants sont bons** : `attempt()` re-hache le mot de passe si nécessaire, appelle `login()` (identifiant enregistré en session, cookie « se souvenir de moi » si demandé) et renvoie `true`.
+
+## C3 — Où la valeur liée quitte-t-elle le SQL ?
+
+**Chemin** : `Illuminate/Database/Connection.php` → `select`, `bindValues`.
+
+- **Le texte SQL** part en premier : `->prepare($query)` envoie la requête avec ses `?`.
+- **Les valeurs** partent ensuite : `bindValues()` appelle `$statement->bindValue()` pour chacune, puis `execute()`.
+- **Classe PHP qui fait le travail** : **PDO** (`PDO::prepare()` et `PDOStatement`), pas une classe de Laravel.
+- **Pourquoi une apostrophe ne ferme plus la chaîne** : la valeur n'est jamais collée dans le texte SQL comme du code. Elle est toujours traitée comme une **donnée**.
+
+## Séance 6 — Ce qui a été observé
+
+- **XSS** : un titre `<script>alert('XSS')</script>` s'affiche en texte grâce à `{{ }}`. Aucune vue n'utilise `{!!`.
+- **Injection SQL** : sur la route de démonstration, `' OR 1=1 -- x` renvoyait tous les jeux et le `UNION SELECT` affichait les emails et les empreintes. Avec `?`, la réponse est `[]`. La route a été supprimée.
+- **Choix** : la pivot `game_user` utilise `cascadeOnDelete()`, pour pouvoir supprimer un jeu présent dans une wishlist. Le back-office des jeux utilise `GamePolicy` (bonus 3), les catégories et plateformes la Gate `admin`.
+
+Tests de ces points : `SecurityTest`, `BackOfficeAccessTest`, `WishlistTest`, `BonusSecurityTest`.
+
+---
+
 # Bilan des critères de réussite
 
 > Notes : depuis la mise à jour de l'énoncé 04, les notes sont affichées **sur 10** (« 9.6/10 »). Le seeder et la factory ont été adaptés (×2), et la validation accepte une note de 0 à 10.
@@ -481,6 +519,6 @@ Mesure faite avec la **Debugbar** (onglet *Queries*), et vérifiée avec `DB::en
 | **03** Eloquent | 4 tables, relations des deux côtés, `migrate:fresh --seed`, factory (20 jeux), plateformes sur la fiche, Sous le capot C1 à C3 | ✅ + bonus 1 à 3 |
 | **04** Requêtes | à la une, 6 mieux notés, filtre + recherche combinés, Debugbar, N+1 corrigé (30 → 13), `withCount`, pagination 9 + `withQueryString`, Sous le capot C1 et C2 | ✅ + bonus US3, défis 1 et 2 |
 | **05** Formulaires | CRUD jeux (`@csrf`, `@method`, validation, `old()`), `Route::resource` + binding, Form Requests, CRUD catégories et plateformes, Sous le capot C1 à C3 | ✅ + bonus 1 à 3 |
+| **06** Sécurité | connexion et déconnexion, mots de passe hachés, back-office réservé aux admins, wishlist sans doublon, XSS et injection SQL bloquées, Sous le capot C1 à C3 | ✅ + bonus 1 à 4 |
 
-Tests automatiques : `./vendor/bin/sail artisan test` (catalogue, formulaire de jeu, catégories, plateformes, bonus).
-
+Tests automatiques : `./vendor/bin/sail artisan test`.
