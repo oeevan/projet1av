@@ -4,12 +4,21 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Game;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class CategoryCrudTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Le back-office est réservé aux administrateurs
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+    }
 
     public function test_index_lists_categories_with_game_count(): void
     {

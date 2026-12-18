@@ -13,7 +13,8 @@ class UpdatePlatformRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        // Vérification côté serveur : masquer un bouton ne suffit pas
+        return $this->user()->can('admin');
     }
 
     /**

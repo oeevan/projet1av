@@ -19,5 +19,13 @@ class UserSeeder extends Seeder
             'email' => 'demo@wishflix.com',
             'password' => 'demo1234',
         ]);
+
+        // Compte administrateur : accès au back-office
+        User::factory()->create([
+            'name' => 'Admin',
+            'email' => 'admin@wishflix.com',
+            'password' => 'admin1234',
+            'is_admin' => true,
+        ]);
     }
 }

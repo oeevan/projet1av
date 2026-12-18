@@ -27,6 +27,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            // Volontairement absent de Fillable : personne ne peut s'auto-déclarer admin
+            'is_admin' => 'boolean',
         ];
     }
 }

@@ -10,10 +10,14 @@ Route::get('/', [GameController::class, 'index'])->name('home');
 Route::get('/game/{game:slug}', [GameController::class, 'show'])
     ->name('games.show');
 
-// Back-office : create, store, edit, update, destroy (games.show existe déjà, par slug)
-Route::resource('games', GameController::class)->except(['index', 'show']);
-Route::resource('categories', CategoryController::class)->except(['show']);
-Route::resource('platforms', PlatformController::class)->except(['show']);
+// Back-office réservé aux administrateurs : « auth » d'abord (invité → /login),
+// puis « can:admin » (joueur connecté → 403)
+Route::middleware(['auth', 'can:admin'])->group(function () {
+    // games.show existe déjà (par slug), l'accueil joue le rôle de index
+    Route::resource('games', GameController::class)->except(['index', 'show']);
+    Route::resource('categories', CategoryController::class)->except(['show']);
+    Route::resource('platforms', PlatformController::class)->except(['show']);
+});
 
 Route::get('/wishlist', function () {
     return view('wishlist');

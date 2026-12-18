@@ -5,12 +5,21 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Game;
 use App\Models\Platform;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class GameFormTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Le back-office est réservé aux administrateurs
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+    }
 
     private function validData(array $overrides = []): array
     {

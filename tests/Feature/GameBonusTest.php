@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Game;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -12,6 +13,14 @@ use Tests\TestCase;
 class GameBonusTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Le back-office est réservé aux administrateurs
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+    }
 
     private function data(array $overrides = []): array
     {

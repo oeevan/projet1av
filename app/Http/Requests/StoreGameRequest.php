@@ -14,8 +14,8 @@ class StoreGameRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // Ouvert à tous pour l'instant : réservé aux administrateurs en S6
-        return true;
+        // Vérification côté serveur : masquer un bouton ne suffit pas
+        return $this->user()->can('admin');
     }
 
     /**
